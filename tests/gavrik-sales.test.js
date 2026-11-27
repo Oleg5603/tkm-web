@@ -26,4 +26,17 @@ for(const href of ['javascript:alert(1)','https://evil.example/','http://127.0.0
 for(const href of ['topics.html#nutrition','#picker','mailto:ogp56@bk.ru?subject=hello','https://oleg5603.github.io/tkm-acupuncture/'])assert.equal(seller.safeLink({href}),true);
 assert.equal(seller.respond('<img src=x onerror=alert(1)>').text.includes('<img'),false);
 assert.equal(seller.respond('Что вы умеете?').links.length,0);
+let turns=[];
+const appAnswer=seller.respond('Что за приложение?').text;
+turns=seller.rememberTurn(turns,'Что за приложение?',appAnswer);
+turns=seller.rememberTurn(turns,'Что за приложение?',appAnswer);
+assert.equal(turns.length,1,'Повтор отправки не должен создавать второй ответ');
+turns=seller.rememberTurn(turns,'Что за питание?',seller.respond('Что за питание?').text);
+assert.equal(turns.length,2,'Другой ответ должен сохраняться');
+turns=seller.rememberTurn(turns,'Расскажи о программе',appAnswer);
+assert.equal(turns.length,2,'Повтор того же ответа после смены темы не дублируется');
+assert.equal(turns.at(-1).question,'Расскажи о программе');
+assert.equal(turns.filter(x=>x.answer===appAnswer).length,1);
+turns=seller.rememberTurn(turns,'Повтор с пробелами',appAnswer.replace(/ /g,'  '));
+assert.equal(turns.length,2,'Разные пробелы не создают копию');
 console.log('OK: public sales dialogue, context, boundaries, opt-out and safe destinations');

@@ -74,5 +74,10 @@
     const response=base.respond(text);
     return result(response.text,response.links);
   }
-  return {respond,safeLink,detect};
+  function rememberTurn(turns,question,answer){
+    const normalize=value=>String(value).normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('ru-RU');
+    const key=normalize(answer);
+    return [...turns.filter(turn=>normalize(turn.answer)!==key),{question,answer}].slice(-4);
+  }
+  return {respond,safeLink,detect,rememberTurn};
 });

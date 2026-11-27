@@ -256,7 +256,8 @@ gavrikForm?.addEventListener('submit',event=>{
   gavrikSalesState=response.state||{};
   const history=document.querySelector('#gavrikHistory');
   if(history){
-    gavrikTurns.push({question,answer:response.text});gavrikTurns=gavrikTurns.slice(-4);
+    gavrikTurns=window.GavrikSales?window.GavrikSales.rememberTurn(gavrikTurns,question,response.text):
+      [...gavrikTurns.filter(turn=>turn.answer!==response.text),{question,answer:response.text}].slice(-4);
     history.replaceChildren(...gavrikTurns.slice(0,-1).map(turn=>{
       const item=document.createElement('li');
       const questionLine=document.createElement('strong');questionLine.textContent='Вы: '+turn.question;
