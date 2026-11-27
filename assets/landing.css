@@ -832,3 +832,15 @@
 /* Keep the complete portrait instead of cropping it into a short landscape frame. */
 .doctor-about img { width: min(100%, 300px); height: auto; max-height: none; aspect-ratio: 2/3; object-fit: cover; object-position: center; justify-self: center; }
 @media (max-width: 760px) { .doctor-about img { width: min(100%, 320px); max-width: 320px; height: auto; } }
+
+/* Public sales dialogue: no persistence or remote model endpoint. */
+.gavrik-directions button { min-height:44px; font-size:.85rem; line-height:1.3; }
+.gavrik-basics summary { cursor:pointer; color:#dcebe6; font-size:.85rem; }
+.gavrik-basics .gavrik-prompts { margin-top:8px; }
+.gavrik-history { max-height:230px; overflow-y:auto; padding:0 0 0 20px; margin:8px 0; color:#dcebe6; font-size:.84rem; overflow-wrap:anywhere; }
+.gavrik-history[hidden] { display:none!important; }
+.gavrik-history li { padding:8px 0; border-bottom:1px solid #ffffff30; }
+.gavrik-form .gavrik-history p { margin-top:4px; }
+.gavrik-form .gavrik-answer { white-space:pre-wrap; overflow-wrap:anywhere; }
+.gavrik-reset { justify-self:start; min-height:44px; padding:6px 12px; border:1px solid #ffffff70; border-radius:9px; color:#fff; background:transparent; cursor:pointer; font:inherit; }
+.gavrik-privacy { color:#dcebe6; font-size:.75rem; line-height:1.5; }

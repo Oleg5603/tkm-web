@@ -246,10 +246,25 @@ Promise.all(['assets/tkm-engine-data.json','assets/diagnoses-data.json'].map(url
   });
 
 const gavrikForm=document.querySelector('#gavrikForm');
+let gavrikSalesState={};
+let gavrikTurns=[];
 gavrikForm?.addEventListener('submit',event=>{
   event.preventDefault();
   const question=document.querySelector('#gavrikQuestion').value.trim();
-  const response=window.GavrikUtils.respond(question);
+  if(!question)return;
+  const response=window.GavrikSales?window.GavrikSales.respond(question,gavrikSalesState):window.GavrikUtils.respond(question);
+  gavrikSalesState=response.state||{};
+  const history=document.querySelector('#gavrikHistory');
+  if(history){
+    gavrikTurns.push({question,answer:response.text});gavrikTurns=gavrikTurns.slice(-4);
+    history.replaceChildren(...gavrikTurns.slice(0,-1).map(turn=>{
+      const item=document.createElement('li');
+      const questionLine=document.createElement('strong');questionLine.textContent='Вы: '+turn.question;
+      const answerLine=document.createElement('p');answerLine.textContent=turn.answer;
+      item.append(questionLine,answerLine);return item;
+    }));
+    history.hidden=gavrikTurns.length<2;
+  }
   document.querySelector('#gavrikAnswer').textContent=response.text;
   const links=document.querySelector('#gavrikLinks');
   links.replaceChildren(...response.links.map(item=>{
@@ -258,6 +273,15 @@ gavrikForm?.addEventListener('submit',event=>{
     link.textContent=`${item.label} →`;
     return link;
   }));
+});
+
+document.querySelector('#gavrikReset')?.addEventListener('click',()=>{
+  gavrikSalesState={};gavrikTurns=[];
+  document.querySelector('#gavrikQuestion').value='';
+  document.querySelector('#gavrikAnswer').textContent='Новая беседа. Выберите направление или задайте вопрос.';
+  document.querySelector('#gavrikLinks').replaceChildren();
+  const history=document.querySelector('#gavrikHistory');if(history){history.replaceChildren();history.hidden=true;}
+  document.querySelector('#gavrikQuestion').focus();
 });
 
 document.querySelectorAll('[data-gavrik-question]').forEach(button=>button.addEventListener('click',()=>{
