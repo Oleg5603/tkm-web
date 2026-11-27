@@ -247,7 +247,6 @@ Promise.all(['assets/tkm-engine-data.json','assets/diagnoses-data.json'].map(url
 
 const gavrikForm=document.querySelector('#gavrikForm');
 let gavrikSalesState={};
-let gavrikTurns=[];
 gavrikForm?.addEventListener('submit',event=>{
   event.preventDefault();
   const question=document.querySelector('#gavrikQuestion').value.trim();
@@ -256,15 +255,8 @@ gavrikForm?.addEventListener('submit',event=>{
   gavrikSalesState=response.state||{};
   const history=document.querySelector('#gavrikHistory');
   if(history){
-    gavrikTurns=window.GavrikSales?window.GavrikSales.rememberTurn(gavrikTurns,question,response.text):
-      [...gavrikTurns.filter(turn=>turn.answer!==response.text),{question,answer:response.text}].slice(-4);
-    history.replaceChildren(...gavrikTurns.slice(0,-1).map(turn=>{
-      const item=document.createElement('li');
-      const questionLine=document.createElement('strong');questionLine.textContent='Вы: '+turn.question;
-      const answerLine=document.createElement('p');answerLine.textContent=turn.answer;
-      item.append(questionLine,answerLine);return item;
-    }));
-    history.hidden=gavrikTurns.length<2;
+    history.replaceChildren();
+    history.hidden=true;
   }
   document.querySelector('#gavrikAnswer').textContent=response.text;
   const links=document.querySelector('#gavrikLinks');
@@ -277,7 +269,7 @@ gavrikForm?.addEventListener('submit',event=>{
 });
 
 document.querySelector('#gavrikReset')?.addEventListener('click',()=>{
-  gavrikSalesState={};gavrikTurns=[];
+  gavrikSalesState={};
   document.querySelector('#gavrikQuestion').value='';
   document.querySelector('#gavrikAnswer').textContent='Новая беседа. Выберите направление или задайте вопрос.';
   document.querySelector('#gavrikLinks').replaceChildren();

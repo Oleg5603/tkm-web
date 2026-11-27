@@ -45,13 +45,13 @@ assert.match(html, /Защищённая подписка будет подкл�
 assert.match(html, /Подбирайте точки без подписки/);
 assert.match(html, /Загружаем справочные данные/);
 assert.match(html, /assets\/gavrik\.js\?v=20260902-1/);
-assert.match(html, /assets\/app\.js\?v=20261127-2/);
-assert.match(html, /assets\/landing\.css\?v=20261127-1/);
+assert.match(html, /assets\/app\.js\?v=20261127-3/);
+assert.match(html, /assets\/landing\.css\?v=20261127-3/);
 assert.match(html, /assets\/gavrik-sales\.js\?v=20261127-2/);
 assert.match(html, /data-gavrik-question="Хочу купить приложение ТКМ"/);
 assert.match(html, /id="gavrikReset"/);
-assert.match(app, /questionLine\.textContent/);
-assert.match(app, /answerLine\.textContent/);
+assert.doesNotMatch(html, /id="gavrikHistory"/);
+assert.doesNotMatch(app, /questionLine|answerLine|gavrikTurns/);
 assert.match(html, /assets\/layout-wide\.css\?v=20260830-1/);
 assert.match(html, /href="biological-age\.html"/);
 assert.match(html, /простой расчёт без лаборатории/);

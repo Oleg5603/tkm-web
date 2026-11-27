@@ -839,6 +839,7 @@
 .gavrik-basics .gavrik-prompts { margin-top:8px; }
 .gavrik-history { max-height:230px; overflow-y:auto; padding:0 0 0 20px; margin:8px 0; color:#dcebe6; font-size:.84rem; overflow-wrap:anywhere; }
 .gavrik-history[hidden] { display:none!important; }
+#gavrikHistory { display:none!important; }
 .gavrik-history li { padding:8px 0; border-bottom:1px solid #ffffff30; }
 .gavrik-form .gavrik-history p { margin-top:4px; }
 .gavrik-form .gavrik-answer { white-space:pre-wrap; overflow-wrap:anywhere; }
