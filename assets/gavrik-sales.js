@@ -1,8 +1,9 @@
 (function(root,factory){
-  const api=factory(typeof module==='object'&&module.exports?require('./gavrik.js'):root.GavrikUtils);
+  const node=typeof module==='object'&&module.exports;
+  const api=factory(node?require('./gavrik.js'):root.GavrikUtils,node?require('./sales-policy.js'):root.TKMSalesPolicy,node?require('./sales-catalog.js'):root.TKMSalesCatalog);
   if(typeof module==='object'&&module.exports)module.exports=api;
   root.GavrikSales=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(base){
+})(typeof globalThis!=='undefined'?globalThis:this,function(base,policy,catalog){
   'use strict';
   const app='https://oleg5603.github.io/tkm-acupuncture/?v=5b3c863';
   const mail=subject=>'mailto:ogp56@bk.ru?subject='+encodeURIComponent(subject);
@@ -22,12 +23,13 @@
     try{
       const url=new URL(item.href,'https://oleg5603.github.io/tkm-web/');
       if(url.protocol==='mailto:')return url.pathname.toLowerCase()==='ogp56@bk.ru';
+      if(url.protocol==='https:'&&url.origin==='https://vk.me'&&url.pathname==='/club226882472')return true;
       return url.protocol==='https:'&&url.origin==='https://oleg5603.github.io'&&
         (url.pathname.startsWith('/tkm-web/')||url.pathname.startsWith('/tkm-acupuncture/'));
     }catch{return false;}
   }
 
-  function respond(question,previous={}){
+  function legacyRespond(question,previous={}){
     const text=String(question||'').trim().slice(0,500);
     const state={direction:previous.direction||null,closed:previous.closed===true};
     const result=(answer,links=[])=>({text:answer,links:links.filter(safeLink),state:{...state}});
@@ -73,6 +75,20 @@
     }
     const response=base.respond(text);
     return result(response.text,response.links);
+  }
+  function respond(question,previous={},channel='site',hint=null){
+    const text=String(question||'').trim().slice(0,2000);
+    const state={...previous};
+    if(channel==='vk'&&/данн|конфиден|храните|сервер/i.test(text))return policy.finalize(text,{text:'Переписка обрабатывается ВКонтакте и доступна администраторам сообщества. Помощник хранит состояние беседы и технические признаки повторов, а не просит диагнозы или платёжные данные. Для удаления локальных записей напишите «Удалить мои данные». Удаление самой переписки ВК выполняется средствами ВКонтакте.',links:[],state},catalog,channel);
+    if(!state.closed&&!state.humanPending&&!detect(text)&&['application','nutrition','consultation'].includes(hint))state.direction=hint;
+    const guarded=policy.before(text,state,catalog,channel);
+    let result=guarded||legacyRespond(text,state);
+    result.state={...state,...result.state};
+    if(!guarded&&result.text===base.fallback){
+      result={...result,legacy_unknown:true};
+      if(channel==='vk')result={...result,text:'В материалах нет надёжного ответа на этот вопрос. Нужна проверка Олега; автоматическую продажу приостанавливаю.',state:{...result.state,humanPending:true},proposed_action:{type:'human_handoff',reason:'answer_missing',delivery_status:'not_confirmed'}};
+    }
+    return policy.finalize(text,result,catalog,channel);
   }
   function rememberTurn(turns,question,answer){
     const normalize=value=>String(value).normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('ru-RU');
