@@ -10,6 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc.yandex.ru; script-src 'self' https://mc.yandex.ru; style-src 'self'; connect-src 'self' https://mc.yandex.ru; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="stylesheet" href="assets/styles.css?v=20260825-1">
   <link rel="stylesheet" href="assets/landing.css?v=20261127-3">
+  <link rel="stylesheet" href="assets/ticker.css?v=20261216-4">
   <link rel="stylesheet" href="assets/layout-wide.css?v=20260830-1">
   <link rel="stylesheet" href="assets/accessibility.css?v=20260825-1">
   <script src="assets/metrika.js?v=20260902-1" defer></script>
@@ -71,6 +72,22 @@
           </div>
           <div class="result-preview"><b>Сразу видно, что выбрано и почему</b><span>Каждую точку можно открыть и изучить подробнее</span></div>
         </aside>
+      </div>
+    </section>
+
+    <section class="benefits-ticker" aria-label="Преимущества программы">
+      <div class="benefits-ticker__inner">
+        <div class="benefits-ticker__viewport">
+          <div class="benefits-ticker__track" data-ticker-track>
+            <div class="benefits-ticker__group">
+              <span>Программа подбора точек для всех и для профессионалов</span><i aria-hidden="true"></i><span>Демо-версия</span><i aria-hidden="true"></i><span>Купить навсегда</span><i aria-hidden="true"></i>
+            </div>
+            <div class="benefits-ticker__group benefits-ticker__group--duplicate" aria-hidden="true">
+              <span>Программа подбора точек для всех и для профессионалов</span><i aria-hidden="true"></i><span>Демо-версия</span><i aria-hidden="true"></i><span>Купить навсегда</span><i aria-hidden="true"></i>
+            </div>
+          </div>
+        </div>
+        <button class="benefits-ticker__toggle" type="button" data-ticker-toggle aria-pressed="false">Пауза</button>
       </div>
     </section>
 
@@ -187,6 +204,7 @@
   <script src="assets/sales-catalog.js?v=20261203-1" defer></script>
   <script src="assets/sales-policy.js?v=20261203-1" defer></script>
   <script src="assets/gavrik-sales.js?v=20261203-1" defer></script>
+  <script src="assets/ticker.js?v=20261216-4" defer></script>
   <script src="assets/app.js?v=20261203-1" defer></script>
 </body>
 </html>
