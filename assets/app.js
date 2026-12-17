@@ -266,7 +266,7 @@ function typeGavrikAnswer(value){
     if(run!==gavrikTypingRun)return;
     if(index>=words.length){answer.setAttribute('aria-busy','false');gavrikTypingTimer=null;return;}
     answer.textContent+=words[index++];
-    if(index<words.length)gavrikTypingTimer=setTimeout(appendNext,1000);
+    if(index<words.length)gavrikTypingTimer=setTimeout(appendNext,500);
     else{answer.setAttribute('aria-busy','false');gavrikTypingTimer=null;}
   };
   appendNext();
