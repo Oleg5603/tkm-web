@@ -45,7 +45,7 @@ assert.match(html, /Защищённая подписка будет подкл�
 assert.match(html, /Подбирайте точки без подписки/);
 assert.match(html, /Загружаем справочные данные/);
 assert.match(html, /assets\/gavrik\.js\?v=20260902-1/);
-assert.match(html, /assets\/app\.js\?v=20261217-2/);
+assert.match(html, /assets\/app\.js\?v=20261217-3/);
 assert.match(html, /assets\/landing\.css\?v=20261127-3/);
 assert.match(html, /assets\/gavrik-sales\.js\?v=20261217-1/);
 assert.match(html, /data-gavrik-question="Хочу купить приложение ТКМ"/);
@@ -236,3 +236,6 @@ const elapsed = performance.now() - started;
 assert.ok(elapsed / 1000 < 1.5, `Один поиск слишком медленный: ${(elapsed / 1000).toFixed(3)} мс`);
 
 console.log(`OK: diagnoses=${Object.keys(diagnoses).length}, symptoms=${index.length}, search1000=${elapsed.toFixed(1)}ms`);
+
+assert.match(app,/Gavrik scripts unavailable/);
+assert.match(app,/не удалось подготовить ответ/);
