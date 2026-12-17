@@ -247,6 +247,30 @@ Promise.all(['assets/tkm-engine-data.json','assets/diagnoses-data.json'].map(url
 
 const gavrikForm=document.querySelector('#gavrikForm');
 let gavrikSalesState={};
+let gavrikTypingTimer=null;
+let gavrikTypingRun=0;
+function stopGavrikTyping(){
+  if(gavrikTypingTimer!==null)clearTimeout(gavrikTypingTimer);
+  gavrikTypingTimer=null;
+  gavrikTypingRun++;
+}
+function typeGavrikAnswer(value){
+  stopGavrikTyping();
+  const run=gavrikTypingRun;
+  const answer=document.querySelector('#gavrikAnswer');
+  const words=String(value).match(/\S+\s*/gu)||[];
+  let index=0;
+  answer.textContent='';
+  answer.setAttribute('aria-busy','true');
+  const appendNext=()=>{
+    if(run!==gavrikTypingRun)return;
+    if(index>=words.length){answer.setAttribute('aria-busy','false');gavrikTypingTimer=null;return;}
+    answer.textContent+=words[index++];
+    if(index<words.length)gavrikTypingTimer=setTimeout(appendNext,1000);
+    else{answer.setAttribute('aria-busy','false');gavrikTypingTimer=null;}
+  };
+  appendNext();
+}
 gavrikForm?.addEventListener('submit',event=>{
   event.preventDefault();
   const question=document.querySelector('#gavrikQuestion').value.trim();
@@ -258,7 +282,7 @@ gavrikForm?.addEventListener('submit',event=>{
     history.replaceChildren();
     history.hidden=true;
   }
-  document.querySelector('#gavrikAnswer').textContent=response.text;
+  typeGavrikAnswer(response.text);
   const links=document.querySelector('#gavrikLinks');
   links.replaceChildren(...response.links.map(item=>{
     const link=document.createElement('a');
@@ -269,6 +293,7 @@ gavrikForm?.addEventListener('submit',event=>{
 });
 
 document.querySelector('#gavrikReset')?.addEventListener('click',()=>{
+  stopGavrikTyping();
   gavrikSalesState={};
   document.querySelector('#gavrikQuestion').value='';
   document.querySelector('#gavrikAnswer').textContent='Новая беседа. Выберите направление или задайте вопрос.';
