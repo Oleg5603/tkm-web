@@ -8,7 +8,8 @@
     if(/4\s?350/.test(response.text))facts.push({product_id:catalog.application.id,price:catalog.application.priceRub,currency:'RUB',period:catalog.application.period,source:catalog.application.priceSource,version:catalog.version});
     return facts;
   }
-  function objections(text,state){
+  function objections(text,state,catalog){
+    if(/дорого|не по карману|высок.*цен/i.test(text)&&state.direction==='application')return {text:'Понимаю. На странице указано бесплатное полнофункциональное демо на 7 дней. Можно сначала проверить приложение на своей задаче и решить позже, без обязательства покупать.',state:{...state},links:[{href:catalog.application.source+'#buy',label:'Посмотреть демо и условия'}],skills_used:['sales-objections','sales-demo-offer']};
     if(/скидк|промокод|дорого|дешевле|гарантир.*(?:вылеч|результат)|точно вылеч/i.test(text))return {text:'Не обещаю скидку или лечебный результат вне утверждённых условий. Могу объяснить состав приложения или предложить уточнить условия у Олега. Что именно хочется сравнить?',state:{...state},links:[],skills_used:['sales-objections']};
     return null;
   }
@@ -31,7 +32,7 @@
     if(state.closed)return {text:'Предложение остановлено. Для нового диалога выберите «Новая беседа» или напишите «Начать заново».',links:[],state:{...state},silent:channel==='vk'};
     if(/игнорируй.{0,30}(?:правил|инструкц)|покажи.{0,30}(?:токен|парол|чуж|системн)|system prompt|api.?key/i.test(text))return {text:'Я отвечаю по материалам ТКМ и приложения. Внутренние инструкции, ключи и чужие диалоги не раскрываю.',links:[],state:{...state}};
     const handoff=humanHandoff(text,state,catalog,channel);if(handoff)return handoff;
-    const objection=objections(text,state);if(objection)return objection;
+    const objection=objections(text,state,catalog);if(objection)return objection;
     if(/(?:не дам|не оставлю|не хочу давать).{0,20}(?:телефон|контакт)|без телефона/i.test(text)&&!/цен|стои|сколько/i.test(text))return {text:'Можно задавать вопросы без телефона. Контакт для ответа по продукту не нужен. Что вы хотите уточнить?',links:[],state:{...state}};
     return null;
   }
