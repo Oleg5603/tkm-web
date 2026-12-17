@@ -276,19 +276,32 @@ gavrikForm?.addEventListener('submit',event=>{
   const question=document.querySelector('#gavrikQuestion').value.trim();
   if(!question)return;
   let response;
+  const asksAboutOrz=/точк.{0,50}(?:орз|орви|грипп|простуд)|(?:орз|орви|грипп|простуд).{0,50}точк/i.test(question);
   try{
-    const respond=window.GavrikSales?.respond||window.GavrikUtils?.respond;
-    if(typeof respond!=='function')throw new Error('Gavrik scripts unavailable');
-    response=respond.call(window.GavrikSales||window.GavrikUtils,question,gavrikSalesState);
-  }catch(error){
-    const asksAboutOrz=/точк.{0,50}(?:орз|орви|грипп|простуд)|(?:орз|орви|грипп|простуд).{0,50}точк/i.test(question);
-    response={
-      text:asksAboutOrz
-        ?'Понимаю, вы спрашиваете о точках при ОРЗ. В базе сайта нет отдельного подтверждённого протокола с таким названием. Справочный подбор строится по выбранным симптомам и не является схемой лечения инфекции.'
-        :'Извините, сейчас не удалось подготовить ответ. Обновите страницу и попробуйте ещё раз. Если проблема повторится, напишите Олегу.',
-      links:asksAboutOrz?[{href:'#picker',label:'Открыть справочный подбор'}]:[{href:'mailto:ogp56@bk.ru',label:'Написать Олегу'}],
-      state:{}
-    };
+    if(typeof window.GavrikSales?.respond==='function'){
+      response=window.GavrikSales.respond(question,gavrikSalesState);
+    }else if(typeof window.GavrikUtils?.respond==='function'){
+      response=window.GavrikUtils.respond(question);
+    }else{
+      throw new Error('Оба ответчика Гаврика недоступны');
+    }
+  }catch(salesError){
+    console.error('Gavrik sales responder failed',salesError);
+    try{
+      if(typeof window.GavrikUtils?.respond!=='function')throw new Error('База знаний Гаврика недоступна');
+      response=window.GavrikUtils.respond(question);
+    }catch(baseError){
+      console.error('Gavrik knowledge responder failed',baseError);
+      response={
+        text:asksAboutOrz
+          ?'Понимаю вопрос про ОРЗ. На сайте нет отдельного подтверждённого протокола для этого состояния. Можно открыть справочный подбор и выбрать конкретные симптомы.'
+          :'Могу помочь по основам ТКМ, справочному подбору точек, приложению и материалам о питании. Выберите тему ниже или задайте вопрос по этим разделам.',
+        links:asksAboutOrz
+          ?[{href:'#picker',label:'Справочный подбор по симптомам'}]
+          :[{href:'topics.html#tcm',label:'Материалы по ТКМ'},{href:'#picker',label:'Справочный подбор'}],
+        state:{}
+      };
+    }
   }
   gavrikSalesState=response.state||{};
   const history=document.querySelector('#gavrikHistory');
