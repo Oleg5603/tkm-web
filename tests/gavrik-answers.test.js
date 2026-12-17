@@ -23,11 +23,13 @@ const cases=[
 
 for(const [question,expected] of cases)assert.match(gavrik.answer(question),new RegExp(expected,'i'),question);
 assert.match(gavrik.answer('Инь Ян и пять элементов'),/взаимосвязанные противоположности.*пять фаз/i);
-assert.match(gavrik.answer('непонятный вопрос'),/Можно спросить об Инь–Ян/i);
+assert.match(gavrik.answer('непонятный вопрос'),/не хочу придумывать/i);
 assert.equal(gavrik.answer(''),gavrik.fallback);
 assert.ok(gavrik.answers.length>=50,'база Гаврика должна содержать не менее 50 сценариев');
 assert.deepEqual(gavrik.respond('Где подобрать точки?').links,[{href:'#picker',label:'Открыть подбор точек'}]);
 assert.deepEqual(gavrik.respond('Как пить воду после 50?').links,[{href:'topics.html',label:'Открыть материалы'}]);
 
 console.log(`OK: Gavrik principles=${cases.length}, multi-topic and fallback`);
-\nassert.match(gavrik.respond('какие точки при ОРЗ?').text,/нет отдельного подтверждённого протокола/i);\nassert.match(gavrik.respond('вопрос вне базы').text,/не хочу придумывать/i);\n
+
+assert.match(gavrik.answer('какие точки при ОРЗ?'),/нет отдельного подтверждённого протокола/i);
+assert.match(gavrik.answer('вопрос вне базы'),/не хочу придумывать/i);
