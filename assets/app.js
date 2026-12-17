@@ -275,7 +275,21 @@ gavrikForm?.addEventListener('submit',event=>{
   event.preventDefault();
   const question=document.querySelector('#gavrikQuestion').value.trim();
   if(!question)return;
-  const response=window.GavrikSales?window.GavrikSales.respond(question,gavrikSalesState):window.GavrikUtils.respond(question);
+  let response;
+  try{
+    const respond=window.GavrikSales?.respond||window.GavrikUtils?.respond;
+    if(typeof respond!=='function')throw new Error('Gavrik scripts unavailable');
+    response=respond.call(window.GavrikSales||window.GavrikUtils,question,gavrikSalesState);
+  }catch(error){
+    const asksAboutOrz=/точк.{0,50}(?:орз|орви|грипп|простуд)|(?:орз|орви|грипп|простуд).{0,50}точк/i.test(question);
+    response={
+      text:asksAboutOrz
+        ?'Понимаю, вы спрашиваете о точках при ОРЗ. В базе сайта нет отдельного подтверждённого протокола с таким названием. Справочный подбор строится по выбранным симптомам и не является схемой лечения инфекции.'
+        :'Извините, сейчас не удалось подготовить ответ. Обновите страницу и попробуйте ещё раз. Если проблема повторится, напишите Олегу.',
+      links:asksAboutOrz?[{href:'#picker',label:'Открыть справочный подбор'}]:[{href:'mailto:ogp56@bk.ru',label:'Написать Олегу'}],
+      state:{}
+    };
+  }
   gavrikSalesState=response.state||{};
   const history=document.querySelector('#gavrikHistory');
   if(history){
