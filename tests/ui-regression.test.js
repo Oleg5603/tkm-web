@@ -239,10 +239,9 @@ assert.ok(elapsed / 1000 < 1.5, `Один поиск слишком медлен
 console.log(`OK: diagnoses=${Object.keys(diagnoses).length}, symptoms=${index.length}, search1000=${elapsed.toFixed(1)}ms`);
 
 
-assert.match(app,/window\\.GavrikUtils\\?\\.respond/);
+assert.match(app,/window\.GavrikUtils\?\.respond/);
 assert.match(app,/Оба ответчика Гаврика недоступны/);
 assert.doesNotMatch(app,/не удалось подготовить ответ/);
-
-assert.match(html,/assets\\/styles\\.css\\?v=20261217-1/);
-assert.match(styles,/\\.footer-owner\\{display:flex;align-items:center;gap:12px;flex-wrap:wrap\\}/);
-assert.match(styles,/\\.footer-owner a\\{color:#fff\\}/);
+assert.match(html,/assets\/styles\.css\?v=20261217-1/);
+assert.match(styles,/\.footer-owner\{display:flex;align-items:center;gap:12px;flex-wrap:wrap\}/);
+assert.match(styles,/\.footer-owner a\{color:#fff\}/);
