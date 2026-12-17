@@ -30,3 +30,4 @@ assert.deepEqual(gavrik.respond('Где подобрать точки?').links,[
 assert.deepEqual(gavrik.respond('Как пить воду после 50?').links,[{href:'topics.html',label:'Открыть материалы'}]);
 
 console.log(`OK: Gavrik principles=${cases.length}, multi-topic and fallback`);
+\nassert.match(gavrik.respond('какие точки при ОРЗ?').text,/нет отдельного подтверждённого протокола/i);\nassert.match(gavrik.respond('вопрос вне базы').text,/не хочу придумывать/i);\n
