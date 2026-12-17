@@ -5,6 +5,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const validation = fs.readFileSync('validation.html', 'utf8');
 const topics = fs.readFileSync('topics.html', 'utf8');
 const accessibility = fs.readFileSync('assets/accessibility.css', 'utf8');
+const styles = fs.readFileSync('assets/styles.css', 'utf8');
 const css = fs.readFileSync('assets/landing.css', 'utf8');
 const wideCss = fs.readFileSync('assets/layout-wide.css', 'utf8');
 const app = fs.readFileSync('assets/app.js', 'utf8');
@@ -239,3 +240,7 @@ console.log(`OK: diagnoses=${Object.keys(diagnoses).length}, symptoms=${index.le
 
 assert.match(app,/Gavrik scripts unavailable/);
 assert.match(app,/не удалось подготовить ответ/);
+
+assert.match(html,/assets\\/styles\\.css\\?v=20261217-1/);
+assert.match(styles,/\\.footer-owner\\{display:flex;align-items:center;gap:12px;flex-wrap:wrap\\}/);
+assert.match(styles,/\\.footer-owner a\\{color:#fff\\}/);
