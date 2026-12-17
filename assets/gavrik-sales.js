@@ -87,7 +87,7 @@
     result.state={...state,...result.state};
     if(!guarded&&result.text===base.fallback){
       result={...result,legacy_unknown:true};
-      if(channel==='vk')result={...result,text:'В материалах нет надёжного ответа на этот вопрос. Нужна проверка Олега; автоматическую продажу приостанавливаю.',state:{...result.state,humanPending:true},proposed_action:{type:'human_handoff',reason:'answer_missing',delivery_status:'not_confirmed'}};
+      result={...result,text:'Пока не нашёл в материалах сайта надёжный ответ и не хочу вводить вас в заблуждение. Можно посмотреть раздел ТКМ или написать Олегу — письмо откроется у вас, отправить его нужно самостоятельно.',links:[link('topics.html#tcm','Материалы по ТКМ'),contact('Вопрос по сайту ТКМ')],state:{...result.state,humanPending:true},proposed_action:{type:'human_handoff',reason:'answer_missing',delivery_status:'not_confirmed'}};
     }
     return policy.finalize(text,result,catalog,channel);
   }
