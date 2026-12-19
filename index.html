@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ТКМ — подбор точек с объяснением</title>
   <meta name="description" content="Выберите жалобы, увидьте связанные меридианы и получите понятный список точек с объяснением каждого шага.">
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="robots" content="index,follow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc.yandex.ru; script-src 'self' https://mc.yandex.ru; style-src 'self'; connect-src 'self' https://mc.yandex.ru; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="stylesheet" href="assets/styles.css?v=20261217-1">
@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="assets/layout-wide.css?v=20260830-1">
   <link rel="stylesheet" href="assets/accessibility.css?v=20260825-1">
   <script src="assets/metrika.js?v=20260902-1" defer></script>
+  <link rel="canonical" href="https://oleg5603.github.io/tkm-web/">
+  <link rel="stylesheet" href="assets/demo-video.css">
 </head>
 <body class="landing-page">
   <a class="skip-link" href="#mainContent">Перейти к содержанию</a>
@@ -128,6 +130,15 @@
         <article><span>02</span><div><h3>Посмотрите логику</h3><p>Сервис покажет приоритетные меридианы, точки и причину каждого выбора.</p></div></article>
         <article><span>03</span><div><h3>Проверьте результат</h3><p>Выберите нужное число точек, перепроверьте их расположение и сохраните памятку.</p></div></article>
       </div>
+    </section>
+
+    <section class="demo-video wrap" id="video-demo" aria-labelledby="demoVideoTitle">
+      <div class="demo-video-copy"><p class="eyebrow dark">Видео · 12 секунд</p><h2 id="demoVideoTitle">Как работает веб-подбор ТКМ</h2><p>На учебном примере покажем поиск жалобы и просмотр предварительного списка точек с объяснениями.</p><a class="topic-preview-action" href="#picker">Попробовать подбор →</a></div>
+      <video controls playsinline preload="metadata" poster="assets/media/tkm-web-demo.jpg" aria-label="Демонстрация веб-подбора ТКМ">
+        <source src="assets/media/tkm-web-demo.mp4" type="video/mp4">
+        <track kind="captions" src="assets/media/tkm-web-demo.vtt" srclang="ru" label="Русский">
+        Ваш браузер не поддерживает видео. Используйте форму подбора ниже.
+      </video>
     </section>
 
     <section class="picker-section" id="picker">

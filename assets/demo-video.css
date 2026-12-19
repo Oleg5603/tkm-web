@@ -1,0 +1,4 @@
+.demo-video{display:grid;grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);gap:2rem;align-items:center;padding-top:2rem;padding-bottom:2rem}
+.demo-video h2{margin:.4rem 0 1rem}
+.demo-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#18312e;border-radius:16px}
+@media(max-width:760px){.demo-video{grid-template-columns:1fr;gap:1rem}}

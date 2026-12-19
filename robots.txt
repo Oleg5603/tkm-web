@@ -1,2 +1,6 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /validation.html
+Disallow: /reviews.html
+
+Sitemap: https://oleg5603.github.io/tkm-web/sitemap.xml
