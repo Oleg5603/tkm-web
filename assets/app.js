@@ -88,35 +88,67 @@ function parsePoint(value){
   return {code:match?.[1]||String(value),name:match?.[2]||''};
 }
 
-const pointAtlas={
-  C6:'arm-inner',C7:'arm-inner',C9:'hand-back',
-  E34:'knee-side',E41:'foot-top',E45:'foot-top',
-  F2:'foot-top',F6:'leg-inner',F8:'leg-inner',
-  GI11:'arm-outer',GI2:'hand-back',GI7:'hand-back',
-  IG3:'hand-back',IG6:'hand-back',IG8:'arm-outer',
-  MC4:'arm-inner',MC7:'arm-inner',MC9:'hand-back',
-  P5:'arm-inner',P6:'arm-inner',P9:'p9-wrist.png',
-  R1:'foot-side',R5:'foot-side',R7:'r7-fuliu-enhanced-20260831.png',
-  RP2:'foot-top',RP5:'foot-side',RP8:'leg-inner',
-  TR3:'hand-back',TR7:'arm-outer',TR10:'arm-outer',
-  V63:'foot-side',V65:'foot-side',V67:'foot-side',
-  VB36:'leg-front',VB38:'leg-front',VB43:'foot-top'
+// Coordinates refer to the printed dots in the original atlas images.
+// Points without a readable matching mark are intentionally omitted.
+const atlasSources = {
+  'arm-inner.webp': [1200,675,90],
+  'arm-outer.webp': [675,1200,0],
+  'hand-back.webp': [675,1200,0],
+  'foot-top.webp': [1200,675,90],
+  'foot-side.webp': [1200,675,180],
+  'leg-inner.webp': [1200,675,0],
+  'p9-wrist.png': [1024,1536,0],
+  'r7-fuliu-enhanced-20260831.png': [1672,941,0]
+};
+const atlasMarks = {
+  C6:['arm-inner.webp',1075,412], C7:['arm-inner.webp',1100,428],
+  MC4:['arm-inner.webp',864,371], MC7:['arm-inner.webp',1073,495],
+  P5:['arm-inner.webp',532,280], P6:['arm-inner.webp',763,379],
+  C9:['hand-back.webp',226,863], IG3:['hand-back.webp',196,634],
+  IG6:['hand-back.webp',176,334], MC9:['hand-back.webp',392,969],
+  TR3:['hand-back.webp',250,614],
+  GI11:['arm-outer.webp',362,591], GI7:['arm-outer.webp',520,1020],
+  IG8:['arm-outer.webp',142,625],
+  E41:['foot-top.webp',715,258], F2:['foot-top.webp',929,313],
+  VB43:['foot-top.webp',939,454], F8:['leg-inner.webp',637,265],
+  RP8:['leg-inner.webp',554,566], P9:['p9-wrist.png',796,978],
+  R7:['r7-fuliu-enhanced-20260831.png',1045,188],
+  R5:['r7-fuliu-enhanced-20260831.png',1071,645],
+  RP2:['r7-fuliu-enhanced-20260831.png',325,766],
+  RP5:['r7-fuliu-enhanced-20260831.png',863,527],
+  V63:['foot-side.webp',643,192], V65:['foot-side.webp',405,169],
+  V67:['foot-side.webp',248,163]
 };
 
-const atlasRotation={
-  'arm-inner':'rotate-90','foot-side':'rotate-180','foot-top':'rotate-90',
-  'knee-side':'rotate-90','leg-front':'rotate-90'
-};
-
-function atlasPhoto(code){
-  const image=pointAtlas[code];
-  if(!image)return null;
-  const src=image.includes('.')?`assets/point-atlas/${image}`:`assets/point-atlas/${image}.webp`;
-  const sourceNote=code==='R7'
-    ?'Фото из личного учебного архива пользователя: на схеме отмечены R7, R8 и соседние анатомические ориентиры. Точную локализацию R7 Фу-лю проверяет врач-рефлексотерапевт.'
-    :'Фото из личного учебного архива пользователя. Цветная метка показывает выбранный код; точную локализацию и обозначение сверяйте с исходной схемой.';
-  const orientation=atlasRotation[image]||'';
-  return {src,orientation,sourceNote};
+function atlasPhoto(code) {
+  const mark = atlasMarks[code];
+  if (!mark) return null;
+  const [file,x,y] = mark;
+  const [w,h,rotation] = atlasSources[file];
+  let tx=x, ty=y, width=w, height=h, transform='';
+  if (rotation===90) {
+    width=h; height=w; tx=h-y; ty=x;
+    transform='translate('+h+' 0) rotate(90)';
+  } else if (rotation===180) {
+    tx=w-x; ty=h-y; transform='translate('+w+' '+h+') rotate(180)';
+  }
+  // Draw the arrow in the same coordinate system as the image.
+  const length=Math.min(width,height)*0.15;
+  const dx=tx>width/2 ? -0.8 : 0.8;
+  const dy=ty>height/2 ? -0.6 : 0.6;
+  const sx=tx+dx*length, sy=ty+dy*length;
+  const head=length*0.23, baseX=tx+dx*head, baseY=ty+dy*head;
+  const p1=[baseX-dy*head*0.55,baseY+dx*head*0.55];
+  const p2=[baseX+dy*head*0.55,baseY-dx*head*0.55];
+  const src='assets/point-atlas/'+file;
+  const svg='<svg class="atlas-marked" viewBox="0 0 '+width+' '+height+'" aria-hidden="true">'+
+    '<g transform="'+transform+'"><image href="'+src+'" width="'+w+'" height="'+h+'"/></g>'+
+    '<path d="M'+sx+' '+sy+' L'+tx+' '+ty+'" stroke="white" stroke-width="'+length*0.10+'" stroke-linecap="round"/>'+
+    '<path d="M'+sx+' '+sy+' L'+tx+' '+ty+'" stroke="#b7352d" stroke-width="'+length*0.055+'" stroke-linecap="round"/>'+
+    '<polygon points="'+tx+','+ty+' '+p1.join(',')+' '+p2.join(',')+'" fill="#b7352d"/>'+
+    '<circle cx="'+tx+'" cy="'+ty+'" r="'+length*0.12+'" fill="none" stroke="#b7352d" stroke-width="'+length*0.035+'"/>'+
+    '</svg>';
+  return {svg, sourceNote:'Стрелка указывает на отметку выбранной точки на исходной учебной схеме. Локализацию перед применением сверяйте с анатомическими ориентирами.'};
 }
 
 function analyzeDiagnoses(selected){
@@ -185,7 +217,7 @@ function renderProtocol(){
   $('#prioritySummary').innerHTML=`${source}${top.map(([code,score],index)=>`<div><span>${index===0?'Ведущий меридиан':`Приоритет ${index+1}`}</span><b>${escapeHtml(state.engine.meridians[code]?.name||code)} · ${score}</b></div>`).join('')}`;
   $('#protocolGrid').innerHTML=state.protocol.map((point,index)=>{
     const photo=atlasPhoto(point.code);
-    const visual=photo?`<button type="button" class="point-image" data-point-detail="${index}" aria-label="Открыть схему точки ${escapeHtml(point.code)}"><img class="${photo.orientation}" src="${photo.src}" alt="Схема области точки ${escapeHtml(point.code)}" loading="lazy"><strong class="point-focus-label">${escapeHtml(point.code)}</strong></button>`:'<div class="point-image placeholder">Проверенная схема именно этой точки пока не добавлена</div>';
+    const visual=photo?`<button type="button" class="point-image" data-point-detail="${index}" aria-label="Открыть схему точки ${escapeHtml(point.code)}">${photo.svg}</button>`:'<div class="point-image placeholder">Схема с отметкой этой точки пока не добавлена</div>';
     return `<article class="protocol-card"><div class="protocol-number">${String(index+1).padStart(2,'0')}</div>${visual}<div class="protocol-body"><span>${escapeHtml(point.meridianName)} · балл ${point.score}</span><h3>${escapeHtml(point.code)}${point.name?` · ${escapeHtml(point.name)}`:''}</h3><p class="action ${point.action}">${escapeHtml(point.action)}</p><p>${escapeHtml(point.rule)}</p><button type="button" data-point-detail="${index}">Почему выбрана →</button></div></article>`;
   }).join('')||'<div class="empty">Для выбранных данных точки не сформированы.</div>';
   $('#protocolResult').hidden=false;
@@ -195,7 +227,7 @@ function renderProtocol(){
 function showPoint(index){
   const point=state.protocol[index];if(!point)return;
   const photo=atlasPhoto(point.code);
-  $('#dialogContent').innerHTML=`<p class="eyebrow dark">${escapeHtml(point.meridianName)} · ${escapeHtml(point.pointType)}</p><h2>${escapeHtml(point.code)}${point.name?` · ${escapeHtml(point.name)}`:''}</h2>${photo?`<div class="detail-image-frame"><img class="detail-image ${photo.orientation}" src="${photo.src}" alt="Схема области точки ${escapeHtml(point.code)}"><strong class="point-focus-label">${escapeHtml(point.code)}</strong></div>`:''}<p class="source-note">${escapeHtml(photo?.sourceNote||'Проверенная схема точки пока не добавлена.')}</p><h3>Почему точка в списке</h3><p>${escapeHtml(point.rule)}</p><h3>Справочное описание</h3><p class="detail-text">${escapeHtml(point.pointDescription)}</p>`;
+  $('#dialogContent').innerHTML=`<p class="eyebrow dark">${escapeHtml(point.meridianName)} · ${escapeHtml(point.pointType)}</p><h2>${escapeHtml(point.code)}${point.name?` · ${escapeHtml(point.name)}`:''}</h2>${photo?`<div class="detail-image-frame">${photo.svg}</div>`:''}<p class="source-note">${escapeHtml(photo?.sourceNote||'Схема с отметкой этой точки пока не добавлена.')}</p><h3>Почему точка в списке</h3><p>${escapeHtml(point.rule)}</p><h3>Справочное описание</h3><p class="detail-text">${escapeHtml(point.pointDescription)}</p>`;
   $('#detailDialog').showModal();
 }
 
