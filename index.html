@@ -7,7 +7,7 @@
   <meta name="description" content="Выберите жалобы, увидьте связанные меридианы и получите понятный список точек с объяснением каждого шага.">
   <meta name="robots" content="index,follow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc.yandex.ru; script-src 'self' https://mc.yandex.ru; style-src 'self'; connect-src 'self' https://mc.yandex.ru; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://mc.yandex.ru; script-src 'self' 'sha256-wZAnVwvKVgVn4AzaLC5H/1iTVv1RL+KGF5OOzsAUbEY=' https://mc.yandex.ru; style-src 'self'; connect-src 'self' https://mc.yandex.ru; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="stylesheet" href="assets/styles.css?v=20261217-1">
   <link rel="stylesheet" href="assets/landing.css?v=20261220-1">
   <link rel="stylesheet" href="assets/ticker.css?v=20261216-4">
@@ -210,12 +210,50 @@
 
   <dialog id="detailDialog" class="dialog"><button class="dialog-close" data-close-dialog aria-label="Закрыть">×</button><div id="dialogContent"></div></dialog>
   <dialog id="exportDialog" class="dialog export-dialog"><button class="dialog-close" data-close-dialog aria-label="Закрыть">×</button><p class="eyebrow dark">Готово к сохранению</p><h2>Скачать список</h2><p>Выберите удобный формат. В документ войдут жалобы, приоритетные меридианы, точки и объяснения правил.</p><div class="export-options"><button type="button" data-export="txt"><b>TXT</b><span>Простой текст</span></button><button type="button" data-export="word"><b>Word</b><span>Текстовый документ</span></button><button type="button" data-export="pdf"><b>PDF</b><span>Печать или сохранение</span></button></div></dialog>
+<script>(function(){
+  const form=document.getElementById('gavrikForm');
+  if(!form)return;
+  const question=document.getElementById('gavrikQuestion');
+  const answer=document.getElementById('gavrikAnswer');
+  const links=document.getElementById('gavrikLinks');
+  form.addEventListener('submit',function(event){
+    if(window.__gavrikReady)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const text=question.value.trim();
+    if(!text)return;
+    const nutrition=/питан|диет|рацион|малахов/i.test(text);
+    const app=/программ|приложен|купить|цен/i.test(text);
+    answer.textContent=nutrition
+      ?'Материалы о питании по Татьяне Малаховой доступны в разделе материалов.'
+      :app?'Возможности приложения ТКМ и условия покупки доступны на странице приложения.'
+      :'Можно открыть материалы по ТКМ или справочный подбор точек. Индивидуальные назначения по сайту не выдаются.';
+    links.replaceChildren();
+    const a=document.createElement('a');
+    a.href=nutrition?'topics.html#nutrition':app?'https://oleg5603.github.io/tkm-acupuncture/':'topics.html#tcm';
+    a.textContent=nutrition?'Питание →':app?'Приложение ТКМ →':'Материалы по ТКМ →';
+    links.append(a);
+  },true);
+  document.querySelectorAll('[data-gavrik-question]').forEach(function(button){
+    button.addEventListener('click',function(event){
+      if(window.__gavrikReady)return;
+      event.preventDefault();
+      question.value=button.dataset.gavrikQuestion;
+      form.requestSubmit();
+    },true);
+  });
+  document.getElementById('gavrikReset').addEventListener('click',function(event){
+    if(window.__gavrikReady)return;
+    event.preventDefault();question.value='';links.replaceChildren();
+    answer.textContent='Выберите направление выше или задайте вопрос.';question.focus();
+  },true);
+})();</script>
   <script src="assets/protocol-utils.js?v=20260826-1" defer></script>
   <script src="assets/gavrik.js?v=20261217-3" defer></script>
   <script src="assets/sales-catalog.js?v=20261203-1" defer></script>
   <script src="assets/sales-policy.js?v=20261217-1" defer></script>
   <script src="assets/gavrik-sales.js?v=20261217-2" defer></script>
   <script src="assets/ticker.js?v=20261216-4" defer></script>
-  <script src="assets/app.js?v=20261220-2" defer></script>
+  <script src="assets/app.js?v=20261220-3" defer></script>
 </body>
 </html>

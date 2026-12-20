@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const crypto=require('node:crypto');
+const html=fs.readFileSync('index.html','utf8');
+const match=html.match(/<script>([\s\S]*?const form=document\.getElementById\('gavrikForm'\)[\s\S]*?)<\/script>/);
+assert.ok(match,'Missing independent Gavrik bootstrap');
+const hash=crypto.createHash('sha256').update(match[1].replace(/\r\n/g,'\n')).digest('base64');
+assert.ok(html.includes("'sha256-"+hash+"'"),'CSP must authorize exactly the bootstrap');
+assert.match(match[1],/event\.preventDefault\(\)/);
+assert.doesNotMatch(match[1],/fetch\(|XMLHttpRequest/);
