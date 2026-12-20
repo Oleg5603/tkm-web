@@ -109,7 +109,7 @@ const atlasMarks = {
   TR3:['hand-back.webp',250,614],
   GI11:['arm-outer.webp',362,591], GI7:['arm-outer.webp',520,1020],
   IG8:['arm-outer.webp',142,625],
-  E41:['foot-top.webp',715,258], F2:['foot-top.webp',929,313],
+  E45:['foot-top.webp',981,405], E41:['foot-top.webp',715,258], F2:['foot-top.webp',929,313],
   VB43:['foot-top.webp',939,454], F8:['leg-inner.webp',637,265],
   RP8:['leg-inner.webp',554,566], P9:['p9-wrist.png',796,978],
   R7:['r7-fuliu-enhanced-20260831.png',1045,188],
