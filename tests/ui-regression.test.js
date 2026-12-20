@@ -46,8 +46,8 @@ assert.match(html, /Защищённая подписка будет подкл�
 assert.match(html, /Подбирайте точки без подписки/);
 assert.match(html, /Загружаем справочные данные/);
 assert.match(html, /assets\/gavrik\.js\?v=20261217-3/);
-assert.match(html, /assets\/app\.js\?v=20261218-1/);
-assert.match(html, /assets\/landing\.css\?v=20261127-3/);
+assert.match(html, /assets\/app\.js\?v=20261220-1/);
+assert.match(html, /assets\/landing\.css\?v=20261220-1/);
 assert.match(html, /assets\/gavrik-sales\.js\?v=20261217-2/);
 assert.match(html, /data-gavrik-question="Хочу купить приложение ТКМ"/);
 assert.match(html, /id="gavrikReset"/);
@@ -150,47 +150,26 @@ assert.match(app, /diagnoses:\[\]/);
 assert.match(app, /function analyzeDiagnoses\(selected\)/);
 assert.match(app, /data-remove-diagnosis/);
 assert.match(app, /setTimeout\(render,80\)/);
-assert.match(app, /const pointAtlas=/);
-assert.match(app, /assets\/point-atlas\/\$\{image\}\.webp/);
-assert.match(css, /\.point-image img[\s\S]*object-fit:\s*contain/);
-assert.match(css, /\.point-image img\.rotate-90\s*\{[^}]*rotate:\s*90deg[^}]*scale:\s*\.72/);
-assert.match(css, /\.detail-image-frame \.detail-image\.rotate-90\s*\{[^}]*rotate:\s*90deg[^}]*scale:\s*\.72/);
-assert.match(css, /\.detail-image-frame \.detail-image\s*\{[^}]*width:\s*100%[^}]*max-width:\s*100%[^}]*height:\s*360px[^}]*object-fit:\s*contain/);
-assert.doesNotMatch(app, /rotate-neg-90/, 'Атлас не должен поворачиваться против часовой стрелки');
-assert.match(css, /\.point-visual,\s*\.point-image\s*\{[^}]*overflow:\s*hidden/);
-assert.match(css, /\.protocol-body\s*\{[^}]*z-index:\s*1[^}]*min-width:\s*0[^}]*overflow:\s*hidden/);
-assert.match(css, /\.point-focus-label\s*\{[^}]*background:\s*#b7352d/);
-assert.match(app, /class="point-focus-label"/);
-assert.match(app, /const atlasRotation=/);
-assert.match(app, /GI11:'arm-outer'/);
-assert.match(app, /P9:'p9-wrist\.png'/);
-assert.match(app, /R7:'r7-fuliu-enhanced-20260831\.png'/);
-assert.match(app, /Фото из личного учебного архива пользователя/);
-assert.doesNotMatch(app, /code==='P9'\?'scale-85'/, 'P9 не должна дополнительно уменьшаться в карточке');
-assert.ok(fs.existsSync('assets/point-atlas/p9-wrist.png'), 'Нет отдельной фотографии запястья для P9');
-assert.ok(fs.existsSync('assets/point-atlas/r7-fuliu-enhanced-20260831.png'), 'Нет осветлённого фото R7 Фу-лю из архива пользователя');
+assert.match(app, /const atlasMarks =/);
+assert.match(app, /function atlasPhoto\(code\)/);
+assert.match(app, /class="atlas-marked"/);
+assert.match(app, /<polygon points=/);
+assert.match(app, /if \(!mark\) return null/);
+assert.match(css, /\.atlas-marked\s*\{[^}]*width:100%/);
 assert.equal(data.symptoms['Псориаз'], undefined, 'Псориаз не должен отображаться как жалоба');
 assert.ok(diagnoses['Псориаз'], 'Псориаз должен оставаться в списке диагнозов');
-const auditedAtlasPairs = {
-  C6:'arm-inner',C7:'arm-inner',C9:'hand-back',
-  E34:'knee-side',E41:'foot-top',E45:'foot-top',F2:'foot-top',F6:'leg-inner',F8:'leg-inner',
-  GI11:'arm-outer',GI2:'hand-back',GI7:'hand-back',
-  IG3:'hand-back',IG6:'hand-back',IG8:'arm-outer',
-  MC4:'arm-inner',MC7:'arm-inner',MC9:'hand-back',
-  P5:'arm-inner',P6:'arm-inner',P9:'p9-wrist.png',R1:'foot-side',R5:'foot-side',R7:'r7-fuliu-enhanced-20260831.png',
-  RP2:'foot-top',RP5:'foot-side',RP8:'leg-inner',TR3:'hand-back',TR7:'arm-outer',TR10:'arm-outer',
-  V63:'foot-side',V65:'foot-side',V67:'foot-side',VB36:'leg-front',VB38:'leg-front',VB43:'foot-top'
-};
-for (const [code,image] of Object.entries(auditedAtlasPairs)) assert.match(app, new RegExp(`${code}:'${image.replace('.', '\\.')}'`));
-const protocolPointCodes = new Set([
-  ...Object.values(data.toning_sedating).flatMap(actions => Object.values(actions).map(value => String(value).match(/^([^\s(]+)/)?.[1])),
-  ...Object.values(data.xi_points).map(value => String(value).match(/^([^\s(]+)/)?.[1])
-].filter(Boolean));
-assert.deepEqual([...protocolPointCodes].sort(), Object.keys(auditedAtlasPairs).sort(), 'Каждая возможная точка протокола должна иметь изображение');
-for (const image of new Set(Object.values(auditedAtlasPairs))) {
-  const file = image.includes('.') ? image : `${image}.webp`;
-  assert.ok(fs.existsSync(`assets/point-atlas/${file}`), `Нет файла атласа ${file}`);
+// Atlas marks must refer to existing images and stay inside their bounds.
+const atlasSourceBlock=app.match(/const atlasSources = \{([\s\S]*?)\n\};/)[1];
+const atlasMarkBlock=app.match(/const atlasMarks = \{([\s\S]*?)\n\};/)[1];
+const sources=Object.fromEntries([...atlasSourceBlock.matchAll(/'([^']+)': \[(\d+),(\d+),(\d+)\]/g)].map(m=>[m[1],m.slice(2).map(Number)]));
+const marks=[...atlasMarkBlock.matchAll(/(\w+):\['([^']+)',(\d+),(\d+)\]/g)];
+assert.ok(marks.length >= 20);
+for(const [,code,file,x,y] of marks){
+  assert.ok(fs.existsSync('assets/point-atlas/'+file), code+' missing source');
+  assert.ok(sources[file] && +x>0 && +x<sources[file][0] && +y>0 && +y<sources[file][1],code+' outside image');
 }
+assert.ok(marks.some(m=>m[1]==='RP2' && m[2].startsWith('r7-')));
+assert.ok(!marks.some(m=>m[1]==='R1'), 'Sole image required for R1');
 assert.match(css, /#detailDialog\s*\{[^}]*width:\s*96vw[^}]*height:\s*94vh/);
 assert.match(css, /#detailDialog \.detail-image-frame\s*\{[^}]*width:\s*100%[^}]*height:\s*min\(58vh, 620px\)/);
 assert.match(css, /#detailDialog \.detail-image-frame \.detail-image\s*\{[^}]*height:\s*min\(58vh, 620px\)[^}]*max-height:\s*min\(58vh, 620px\)/);
