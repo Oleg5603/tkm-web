@@ -46,7 +46,7 @@ assert.match(html, /Защищённая подписка будет подкл�
 assert.match(html, /Подбирайте точки без подписки/);
 assert.match(html, /Загружаем справочные данные/);
 assert.match(html, /assets\/gavrik\.js\?v=20261217-3/);
-assert.match(html, /assets\/app\.js\?v=20261220-1/);
+assert.match(html, /assets\/app\.js\?v=20261220-3/);
 assert.match(html, /assets\/landing\.css\?v=20261220-1/);
 assert.match(html, /assets\/gavrik-sales\.js\?v=20261217-2/);
 assert.match(html, /data-gavrik-question="Хочу купить приложение ТКМ"/);

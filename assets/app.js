@@ -303,6 +303,7 @@ function typeGavrikAnswer(value){
   };
   appendNext();
 }
+window.__gavrikReady=true;
 gavrikForm?.addEventListener('submit',event=>{
   event.preventDefault();
   const question=document.querySelector('#gavrikQuestion').value.trim();
@@ -334,6 +335,9 @@ gavrikForm?.addEventListener('submit',event=>{
         state:{}
       };
     }
+  }
+  if(!response || typeof response.text!=='string' || !Array.isArray(response.links)){
+    response={text:'Не удалось получить ответ из материалов. Откройте справочник ТКМ или задайте вопрос Олегу.',links:[{href:'topics.html#tcm',label:'Материалы по ТКМ'}],state:{}};
   }
   gavrikSalesState=response.state||{};
   const history=document.querySelector('#gavrikHistory');
